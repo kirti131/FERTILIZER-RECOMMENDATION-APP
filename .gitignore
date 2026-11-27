@@ -1,0 +1,16 @@
+# Frontend
+Frontend/node_modules/
+Frontend/dist/
+Frontend/.env
+Frontend/.env.*
+!Frontend/.env.example
+# Backend
+backend/venv/
+backend/__pycache__/
+backend/*.py[cod]
+backend/.env
+backend/fertilizer.db
+# Editor and OS
+.vscode/
+.DS_Store
+Thumbs.db
