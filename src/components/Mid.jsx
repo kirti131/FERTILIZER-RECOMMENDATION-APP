@@ -14,6 +14,8 @@ function Mid() {
   });
 
   const [recommendedFertilizer, setRecommendedFertilizer] = useState(null);
+  const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -21,21 +23,34 @@ function Mid() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('Form submitted:', formData);
+    setError('');
+    setRecommendedFertilizer(null);
+    setIsLoading(true);
 
     try {
-      const response = await fetch('http://127.0.0.1:5000/recommend', {
+      const apiUrl = import.meta.env.VITE_API_URL || '';
+      const token = localStorage.getItem('fertilizer_auth_token');
+      if (!token) {
+        throw new Error('Please log in before requesting a recommendation.');
+      }
+      const response = await fetch(`${apiUrl}/recommend`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify(formData),
       });
 
       const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'Unable to get a recommendation.');
+      }
       setRecommendedFertilizer(data.recommendation);
     } catch (error) {
-      console.error('Error:', error);
+      setError(error.message || 'Unable to connect to the server.');
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -57,9 +72,11 @@ function Mid() {
 
           <form className="space-y-4" onSubmit={handleSubmit}>
             <input
-              type="text"
+              type="number"
               name="temperature"
-              placeholder="Temperature"
+              placeholder="Temperature (C)"
+              min="0"
+              max="60"
               value={formData.temperature}
               onChange={handleChange}
               className="input input-bordered w-full"
@@ -67,9 +84,11 @@ function Mid() {
             />
 
             <input
-              type="text"
+              type="number"
               name="humidity"
-              placeholder="Humidity"
+              placeholder="Humidity (%)"
+              min="0"
+              max="100"
               value={formData.humidity}
               onChange={handleChange}
               className="input input-bordered w-full"
@@ -77,9 +96,11 @@ function Mid() {
             />
 
             <input
-              type="text"
+              type="number"
               name="moisture"
-              placeholder="Moisture"
+              placeholder="Moisture (%)"
+              min="0"
+              max="100"
               value={formData.moisture}
               onChange={handleChange}
               className="input input-bordered w-full"
@@ -94,12 +115,11 @@ function Mid() {
               required
             >
               <option value="" disabled>Select Soil Type</option>
-              <option>Clay</option>
+              <option>Black</option>
+              <option>Clayey</option>
               <option>Sandy</option>
               <option>Loamy</option>
-              <option>Silty</option>
-              <option>Peaty</option>
-              <option>Chalky</option>
+              <option>Red</option>
             </select>
 
             <select
@@ -111,18 +131,24 @@ function Mid() {
             >
               <option value="" disabled>Select Crop Type</option>
               <option>Wheat</option>
-              <option>Rice</option>
-              <option>Corn</option>
+              <option>Paddy</option>
+              <option>Maize</option>
               <option>Barley</option>
-              <option>Soybean</option>
-              <option>Tomato</option>
-              <option>Potato</option>
+              <option>Cotton</option>
+              <option>Ground Nuts</option>
+              <option>Millets</option>
+              <option>Oil seeds</option>
+              <option>Pulses</option>
+              <option>Sugarcane</option>
+              <option>Tobacco</option>
             </select>
 
             <input
-              type="text"
+              type="number"
               name="nitrogen"
               placeholder="Nitrogen"
+              min="0"
+              max="300"
               value={formData.nitrogen}
               onChange={handleChange}
               className="input input-bordered w-full"
@@ -130,9 +156,11 @@ function Mid() {
             />
 
             <input
-              type="text"
+              type="number"
               name="potassium"
               placeholder="Potassium"
+              min="0"
+              max="300"
               value={formData.potassium}
               onChange={handleChange}
               className="input input-bordered w-full"
@@ -140,9 +168,11 @@ function Mid() {
             />
 
             <input
-              type="text"
+              type="number"
               name="phosphorous"
               placeholder="Phosphorous"
+              min="0"
+              max="300"
               value={formData.phosphorous}
               onChange={handleChange}
               className="input input-bordered w-full"
@@ -160,9 +190,15 @@ function Mid() {
             />
 
             <button type="submit" className="btn bg-green-600 hover:bg-green-700 text-white w-full">
-              Submit
+              {isLoading ? 'Finding recommendation...' : 'Submit'}
             </button>
           </form>
+
+          {error && (
+            <div className="mt-6 p-4 bg-red-100 text-red-700 rounded-lg text-center" role="alert">
+              {error}
+            </div>
+          )}
 
           {recommendedFertilizer && (
             <div className="mt-6 p-4 bg-green-200 rounded-lg shadow-inner text-center">

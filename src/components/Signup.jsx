@@ -21,13 +21,26 @@ function Signup() {
   };
 
   // Handle form submission
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Add form validation and backend call here
-
-    // For now, just navigate to the login page after successful signup
-    console.log('User signed up:', formData);
-    navigate('/login'); // Navigate to login page after signup
+    try {
+      const apiUrl = import.meta.env.VITE_API_URL || '';
+      const response = await fetch(`${apiUrl}/signup`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'Unable to create account.');
+      }
+      localStorage.setItem('fertilizer_auth_token', data.token);
+      localStorage.setItem('fertilizer_user', JSON.stringify(data.user));
+      navigate('/');
+      window.location.reload();
+    } catch (error) {
+      alert(error.message);
+    }
   };
 
   return (

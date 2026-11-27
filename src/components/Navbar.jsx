@@ -2,6 +2,14 @@ import React from 'react';
 import Login from './Login';
 
 function Navbar() {
+  const user = JSON.parse(localStorage.getItem('fertilizer_user') || 'null');
+
+  const handleLogout = () => {
+    localStorage.removeItem('fertilizer_auth_token');
+    localStorage.removeItem('fertilizer_user');
+    window.location.reload();
+  };
+
   return (
     <div className="navbar bg-green-600 text-white shadow-sm px-4">
       {/* Start Section - Menu + Title */}
@@ -53,13 +61,29 @@ function Navbar() {
 
       {/* End Section - Button */}
       <div className="flex-none">
-        <a
-          className="btn btn-sm bg-white text-green-600 hover:bg-green-100"
-          onClick={() => document.getElementById("my_modal_3").showModal()}
-        >
-          Login
-        </a>
-        <Login />
+        {user ? (
+          <div className="flex items-center gap-2">
+            <span className="hidden sm:inline text-sm">{user.name}</span>
+            <button
+              type="button"
+              className="btn btn-sm bg-white text-green-600 hover:bg-green-100"
+              onClick={handleLogout}
+            >
+              Logout
+            </button>
+          </div>
+        ) : (
+          <>
+            <button
+              type="button"
+              className="btn btn-sm bg-white text-green-600 hover:bg-green-100"
+              onClick={() => document.getElementById("my_modal_3").showModal()}
+            >
+              Login
+            </button>
+            <Login />
+          </>
+        )}
       </div>
     </div>
   );

@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 function Login() {
   const navigate = useNavigate();
+  const [formData, setFormData] = useState({ email: '', password: '' });
+  const [error, setError] = useState('');
 
   // Function to handle signup button click
   const handleSignupClick = (e) => {
@@ -13,11 +15,30 @@ function Login() {
   };
 
   // Function to handle login button click
-  const handleLoginClick = (e) => {
-    e.preventDefault(); // Prevent form submission (to avoid page reload)
-    const modal = document.getElementById("my_modal_3");
-    modal.close(); // Close the login modal
-    navigate("/dashboard"); // Navigate to dashboard after successful login (this is an example)
+  const handleLoginClick = async (e) => {
+    e.preventDefault();
+    setError('');
+
+    try {
+      const apiUrl = import.meta.env.VITE_API_URL || '';
+      const response = await fetch(`${apiUrl}/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'Unable to log in.');
+      }
+
+      localStorage.setItem('fertilizer_auth_token', data.token);
+      localStorage.setItem('fertilizer_user', JSON.stringify(data.user));
+      document.getElementById("my_modal_3")?.close();
+      navigate('/');
+      window.location.reload();
+    } catch (loginError) {
+      setError(loginError.message);
+    }
   };
 
   return (
@@ -30,23 +51,19 @@ function Login() {
         </form>
 
         {/* Title */}
-        <h3 className="font-bold text-black text-xl text-center mb-4">Create Account</h3>
+        <h3 className="font-bold text-black text-xl text-center mb-4">Login</h3>
 
         {/* Login Form */}
         <form className="flex flex-col gap-4">
           
-          {/* Name */}
-          <input
-            type="text"
-            placeholder="Full Name"
-            className="input input-bordered w-full"
-          />
-
           {/* Email */}
           <input
             type="email"
             placeholder="Email ID"
             className="input input-bordered w-full"
+            value={formData.email}
+            onChange={(event) => setFormData({ ...formData, email: event.target.value })}
+            required
           />
 
           {/* Password */}
@@ -54,7 +71,12 @@ function Login() {
             type="password"
             placeholder="Password"
             className="input input-bordered w-full"
+            value={formData.password}
+            onChange={(event) => setFormData({ ...formData, password: event.target.value })}
+            required
           />
+
+          {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
 
           {/* Login Button */}
           <button
